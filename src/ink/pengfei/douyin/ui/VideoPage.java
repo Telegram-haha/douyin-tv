@@ -1317,7 +1317,10 @@ public class VideoPage extends FrameLayout {
     }
 
     private boolean shouldUseSurfaceView() {
-        return rotationDegrees == 0 && !standbyMode && !canUseStandbyDecoder();
+        // Compatibility test: some Android TV/projector firmware renders decoded video
+        // with incorrect color through SurfaceView. Keep video in TextureView so it is
+        // composited by the app UI pipeline; this can avoid the washed-out SurfaceFlinger path.
+        return false;
     }
 
     private void attachVideoSurface(ExoPlayer exo) {
