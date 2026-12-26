@@ -72,7 +72,7 @@ for jar in "$ROOT/libs/media3/jars/"*.jar; do
 done
 
 find "$ROOT/src" "$OUT/gen" -name "*.java" | while read -r f; do wpath "$f"; done > "$OUT/sources.txt"
-"$JDK/javac$EXE" -J-Xmx384m -J-XX:MaxMetaspaceSize=192m -J-XX:CompressedClassSpaceSize=96m \
+"$JDK/javac$EXE" -J-Xmx384m -J-Xms64m -J-XX:MaxMetaspaceSize=160m -J-XX:CompressedClassSpaceSize=64m -J-XX:ReservedCodeCacheSize=96m -J-XX:+UseSerialGC \
     -encoding UTF-8 -source 8 -target 8 \
     -cp "$CP" \
     -d "$OUT/classes" @"$(wpath "$OUT/sources.txt")"
