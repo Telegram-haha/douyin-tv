@@ -32,7 +32,9 @@ import java.util.zip.ZipInputStream;
 public class FetchMedia3 {
     private static final String[] REPOS = {
             "https://dl.google.com/dl/android/maven2",
-            "https://repo.maven.apache.org/maven2"
+            "https://repo.maven.apache.org/maven2",
+            "https://repo1.maven.org/maven2",
+            "https://maven-central.storage-download.googleapis.com/maven2"
     };
 
     private static final Set<String> EXCLUDED_GROUP_ARTIFACTS = new HashSet<>(Arrays.asList(
@@ -410,25 +412,51 @@ public class FetchMedia3 {
     }
 
     private static byte[] fetchUrl(String urlStr) throws IOException {
-        HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
-        conn.setConnectTimeout(15000);
-        conn.setReadTimeout(30000);
-        conn.setInstanceFollowRedirects(true);
-        conn.setRequestProperty("User-Agent", "DouyinTV-FetchMedia3/1.0");
-        int code = conn.getResponseCode();
-        if (code == 404 || code == 403 || code >= 400) {
-            conn.disconnect();
-            return null;
+        // Maven mirrors can transiently rate-limit hosted CI runners. Retry each mirror
+        // and try the remaining mirrors before reporting a dependency as unavailable.
+        IOException lastError = null;
+        for (int attempt = 0; attempt < 3; attempt++) {
+            HttpURLConnection conn = null;
+            try {
+                conn = (HttpURLConnection) new URL(urlStr).openConnection();
+                conn.setConnectTimeout(20000);
+                conn.setReadTimeout(45000);
+                conn.setInstanceFollowRedirects(true);
+                conn.setRequestProperty("User-Agent", "DouyinTV-FetchMedia3/1.0");
+                int code = conn.getResponseCode();
+                if (code == 404) return null;
+                if (code == 429 || code == 500 || code == 502 || code == 503 || code == 504) {
+                    Thread.sleep(1000L * (attempt + 1));
+                    continue;
+                }
+                if (code >= 400) return null;
+                try (InputStream in = conn.getInputStream();
+                     ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) != -1) bos.write(buf, 0, n);
+                    return bos.toByteArray();
+                }
+            } catch (IOException e) {
+                lastError = e;
+                if (attempt < 2) {
+                    try { Thread.sleep(1000L * (attempt + 1)); }
+                    catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        throw new IOException("Interrupted while retrying " + urlStr, interrupted);
+                    }
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IOException("Interrupted while retrying " + urlStr, e);
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
         }
-        try (InputStream in = conn.getInputStream();
-             ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
-            byte[] buf = new byte[16384];
-            int n;
-            while ((n = in.read(buf)) != -1) bos.write(buf, 0, n);
-            return bos.toByteArray();
-        } finally {
-            conn.disconnect();
+        if (lastError != null) {
+            System.err.println("WARN: download failed after retries: " + urlStr + " (" + lastError + ")");
         }
+        return null;
     }
 
     private static int extractAarJars(byte[] aarBytes, File outDir, String baseName) throws IOException {
