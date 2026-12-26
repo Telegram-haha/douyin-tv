@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="ink.pengfei.douyin"
+    package="ink.pengfei.douyin.texturetest"
     android:versionCode="2006"
     android:versionName="2.0.6">
 
@@ -15,7 +15,7 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <application
-        android:name=".App"
+        android:name="ink.pengfei.douyin.App"
         android:label="@string/app_name"
         android:largeHeap="true"
         android:hardwareAccelerated="true"
@@ -31,7 +31,7 @@
             android:value="stable" />
 
         <activity
-            android:name=".MainActivity"
+            android:name="ink.pengfei.douyin.MainActivity"
             android:icon="@mipmap/ic_launcher"
             android:banner="@drawable/tv_banner"
             android:exported="true"
@@ -46,53 +46,53 @@
         </activity>
 
         <activity
-            android:name=".AccountPickerActivity"
+            android:name="ink.pengfei.douyin.AccountPickerActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
 
         <activity
-            android:name=".LoginActivity"
+            android:name="ink.pengfei.douyin.LoginActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="adjustPan|stateHidden"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
-            android:name=".ProfileActivity"
+            android:name="ink.pengfei.douyin.ProfileActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
-            android:name=".ShareActivity"
+            android:name="ink.pengfei.douyin.ShareActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
-            android:name=".PlayerActivity"
+            android:name="ink.pengfei.douyin.PlayerActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
 
         <activity
-            android:name=".LiveRoomActivity"
+            android:name="ink.pengfei.douyin.LiveRoomActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
 
         <provider
-            android:name=".update.UpdateFileProvider"
-            android:authorities="ink.pengfei.douyin.updates"
+            android:name="ink.pengfei.douyin.update.UpdateFileProvider"
+            android:authorities="ink.pengfei.douyin.texturetest.updates"
             android:exported="false"
             android:grantUriPermissions="true" />
 
         <receiver
-            android:name=".update.UpdateInstallReceiver"
+            android:name="ink.pengfei.douyin.update.UpdateInstallReceiver"
             android:exported="false" />
         <receiver
-            android:name=".update.UpdateRelaunchReceiver"
+            android:name="ink.pengfei.douyin.update.UpdateRelaunchReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
