@@ -40,7 +40,7 @@ mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
 if [ ! -d "$ROOT/libs/media3/jars" ] || [ -z "$(ls -A "$ROOT/libs/media3/jars" 2>/dev/null)" ]; then
     echo "Fetching Media3 1.5.1 dependencies..."
     mkdir -p "$OUT/tools"
-    "$JDK/javac$EXE" -encoding UTF-8 -d "$OUT/tools" "$(wpath "$ROOT/tools/FetchMedia3.java")"
+    "$JDK/javac$EXE" -J-Xmx384m -J-Xms64m -J-XX:MaxMetaspaceSize=160m -J-XX:CompressedClassSpaceSize=64m -J-XX:ReservedCodeCacheSize=96m -J-XX:+UseSerialGC -encoding UTF-8 -d "$OUT/tools" "$(wpath "$ROOT/tools/FetchMedia3.java")"
     "$JDK/java$EXE" $JOPTS -cp "$(wpath "$OUT/tools")" FetchMedia3 "$(wpath "$ROOT/libs/media3/jars")"
 fi
 
