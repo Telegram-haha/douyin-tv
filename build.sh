@@ -57,6 +57,8 @@ fi
     -o "$OUT/unsigned.apk" \
     -I "$PLATFORM" \
     --manifest "$ROOT/AndroidManifest.xml" \
+    --rename-manifest-package ink.pengfei.douyin.texturetest \
+    --extra-packages ink.pengfei.douyin \
     --min-sdk-version 23 \
     --target-sdk-version 28 \
     --version-code "$VERSION_CODE" \
