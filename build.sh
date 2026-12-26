@@ -3,7 +3,7 @@
 set -e
 # 2 vCPU / 3.6 GiB 机器：固定小堆 + 串行 GC，限制构建进程内存。
 # 虚拟地址空间给 3 GiB：D8 要映射整套 Media3 classpath，2 GiB 会在 dex 阶段 malloc 失败。
-ulimit -v 3145728 2>/dev/null || true
+ulimit -v 6291456 2>/dev/null || true
 JOPTS="-Xmx384m -Xms64m -XX:MaxMetaspaceSize=160m -XX:CompressedClassSpaceSize=64m -XX:ReservedCodeCacheSize=96m -XX:+UseSerialGC"
 D8OPTS="-Xmx512m -Xms96m -XX:MaxMetaspaceSize=160m -XX:CompressedClassSpaceSize=64m -XX:ReservedCodeCacheSize=96m -XX:MaxDirectMemorySize=128m -XX:+UseSerialGC"
 ROOT="$(cd "$(dirname "$0")" && pwd)"
